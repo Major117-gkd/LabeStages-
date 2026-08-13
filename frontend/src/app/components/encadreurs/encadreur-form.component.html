@@ -1,0 +1,49 @@
+<div class="page-header">
+  <div>
+    <h2>{{ isEdition ? 'Modifier' : 'Ajouter' }} un encadreur</h2>
+    <p class="page-header__meta">Spécialité et capacité d'encadrement disponible.</p>
+  </div>
+  <div class="page-header__actions">
+    <button type="button" class="btn btn-ghost" (click)="annuler()">← Retour</button>
+  </div>
+</div>
+
+<div *ngIf="errorMsg" class="alert alert-error">{{ errorMsg }}</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="panel form-panel">
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="nom">Nom *</label>
+      <input id="nom" type="text" formControlName="nom" [class.invalid]="f['nom'].invalid && f['nom'].touched">
+      <div class="error-msg" *ngIf="f['nom'].invalid && f['nom'].touched">Le nom est obligatoire.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">E-mail *</label>
+      <input id="email" type="email" formControlName="email" [class.invalid]="f['email'].invalid && f['email'].touched">
+      <div class="error-msg" *ngIf="f['email'].invalid && f['email'].touched">E-mail invalide ou manquant.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="specialite">Spécialité *</label>
+      <input id="specialite" type="text" formControlName="specialite" [class.invalid]="f['specialite'].invalid && f['specialite'].touched">
+      <div class="error-msg" *ngIf="f['specialite'].invalid && f['specialite'].touched">La spécialité est obligatoire.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="disponibilite">Disponibilité (projets) *</label>
+      <input id="disponibilite" type="number" formControlName="disponibilite" min="0"
+        [class.invalid]="f['disponibilite'].invalid && f['disponibilite'].touched">
+      <div class="error-msg" *ngIf="f['disponibilite'].invalid && f['disponibilite'].touched">
+        Doit être un nombre positif ou nul.
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="submitting">
+      {{ submitting ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="annuler()">Annuler</button>
+  </div>
+</form>

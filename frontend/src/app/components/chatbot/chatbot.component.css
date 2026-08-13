@@ -1,0 +1,48 @@
+/* ===== Chat window ===== */
+.chatbot-window {
+  width: 22rem;
+  height: 500px;
+  max-height: calc(100vh - 120px);
+}
+
+@media (min-width: 640px) {
+  .chatbot-window {
+    width: 24rem;
+  }
+}
+
+/* ===== Messages scrollbar ===== */
+.chatbot-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chatbot-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chatbot-messages::-webkit-scrollbar-thumb {
+  background-color: rgba(203, 213, 225, 0.5);
+  border-radius: 20px;
+}
+
+/* ===== Loading dots ===== */
+.dot-bounce {
+  width: 6px;
+  height: 6px;
+  background-color: #94a3b8;
+  border-radius: 50%;
+  animation: bounce 1s infinite;
+}
+
+.dot-bounce--2 { animation-delay: 0.15s; }
+.dot-bounce--3 { animation-delay: 0.30s; }
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+
+/* ===== Send button icon offset ===== */
+.send-icon {
+  margin-left: 2px;
+}

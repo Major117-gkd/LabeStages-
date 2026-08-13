@@ -1,0 +1,481 @@
+<!-- VUE ETUDIANT -->
+<ng-container *ngIf="isEtudiant">
+  <div *ngIf="loading" class="flex items-center justify-center p-12 text-slate-500 gap-3">
+    <svg class="animate-spin h-5 w-5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+    Chargement…
+  </div>
+  <div *ngIf="error" class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 border border-red-200">{{ error }}</div>
+
+  <div *ngIf="etudiantStats && !loading" class="space-y-6">
+
+    <!-- HEADER -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-8 shadow-xl">
+      <div class="absolute top-0 right-0 w-72 h-72 bg-emerald-500 rounded-full blur-3xl opacity-10 pointer-events-none -mt-20 -mr-20"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-300 text-xs font-bold rounded-full mb-3 border border-emerald-500/30">
+            {{ etudiantStats.etudiantNiveau }} · {{ etudiantStats.etudiantMatricule }}
+          </span>
+          <h1 class="text-3xl font-extrabold tracking-tight text-white">Bonjour, {{ etudiantStats.etudiantPrenom }} 👋</h1>
+          <p class="text-slate-400 mt-1">Tableau de bord de votre projet de stage</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <a *ngIf="etudiantStats.themeId" [routerLink]="['/themes', etudiantStats.themeId, 'kanban']"
+             class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl transition-all shadow-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/><rect x="17" y="3" width="5" height="14"/></svg>
+            Kanban
+          </a>
+          <a *ngIf="!etudiantStats.themeId" routerLink="/themes/nouveau"
+             class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 font-bold rounded-xl hover:bg-slate-100 transition-all">
+            + Soumettre un thème
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAS DE THEME -->
+    <div *ngIf="!etudiantStats.themeId" class="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-10 text-center">
+      <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-500">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </div>
+      <h2 class="text-xl font-bold text-amber-900 mb-2">Aucun thème soumis</h2>
+      <p class="text-amber-700 mb-6">Vous n'avez pas encore soumis de thème de stage. Commencez dès maintenant !</p>
+      <a routerLink="/themes/nouveau" class="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-xl transition-all">
+        + Soumettre mon thème de stage
+      </a>
+    </div>
+
+    <!-- AVEC THEME -->
+    <ng-container *ngIf="etudiantStats.themeId">
+
+      <!-- INFOS THEME + RAPPORT (layout 2 colonnes) -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+        <!-- CARTE THEME -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Mon Thème</p>
+              <h2 class="text-xl font-extrabold text-slate-800 leading-snug">{{ etudiantStats.themeTitre }}</h2>
+              <p class="text-sm text-slate-500 mt-1">{{ etudiantStats.themeDomaine }}</p>
+            </div>
+            <span class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border" [ngClass]="statutClass(etudiantStats.themeStatut)">
+              {{ statutLabel(etudiantStats.themeStatut) }}
+            </span>
+          </div>
+
+          <!-- ENCADREUR -->
+          <div *ngIf="etudiantStats.encadreurNom" class="flex items-center gap-3 pt-4 border-t border-slate-100">
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-base flex-shrink-0">
+              {{ etudiantStats.encadreurNom.charAt(0).toUpperCase() }}
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 text-sm">{{ etudiantStats.encadreurNom }}</p>
+              <p class="text-xs text-slate-500">{{ etudiantStats.encadreurSpecialite }}</p>
+            </div>
+            <a [href]="'mailto:' + etudiantStats.encadreurEmail" class="ml-auto flex-shrink-0 text-xs text-emerald-600 hover:text-emerald-700 font-semibold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-all">
+              Contacter
+            </a>
+          </div>
+          <div *ngIf="!etudiantStats.encadreurNom" class="text-sm text-slate-400 italic pt-3 border-t border-slate-100">
+            Aucun encadreur assigné pour l'instant.
+          </div>
+        </div>
+
+        <!-- CARTE RAPPORT (centrale, impossible à rater) -->
+        <div class="lg:col-span-2 flex flex-col">
+          <input type="file" #fileInput title="Sélectionner un fichier PDF (20 Mo max)" (change)="onFileSelected($event)" accept=".pdf" class="hidden">
+
+          <!-- Rapport NON soumis -->
+          <div *ngIf="!etudiantStats.rapportSoumis"
+               class="flex-1 bg-white border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 transition-all group"
+               [ngClass]="etudiantStats.themeStatut === 'SOUTENU' ? 'border-slate-200 opacity-75' : 'border-slate-300 hover:border-emerald-400 cursor-pointer'"
+               (click)="etudiantStats.themeStatut !== 'SOUTENU' && fileInput.click()">
+            
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center transition-all"
+                 [ngClass]="etudiantStats.themeStatut === 'SOUTENU' ? 'bg-slate-50 text-slate-300' : 'bg-slate-100 group-hover:bg-emerald-50 text-slate-400 group-hover:text-emerald-500'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-8 h-8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            
+            <div>
+              <p class="font-bold text-base transition-colors"
+                 [ngClass]="etudiantStats.themeStatut === 'SOUTENU' ? 'text-slate-400' : 'text-slate-700 group-hover:text-emerald-700'">
+                 Soumettre mon rapport
+              </p>
+              <p class="text-xs text-slate-400 mt-1" *ngIf="etudiantStats.themeStatut !== 'SOUTENU'">Cliquez ici — fichier PDF, 20 Mo max</p>
+            </div>
+            
+            <button *ngIf="etudiantStats.themeStatut !== 'SOUTENU'" type="button"
+                    class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl text-sm transition-all shadow-md disabled:opacity-50"
+                    [disabled]="uploading" (click)="$event.stopPropagation(); fileInput.click()">
+              <span *ngIf="!uploading" class="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Choisir un PDF
+              </span>
+              <span *ngIf="uploading" class="flex items-center gap-2">
+                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                Envoi en cours…
+              </span>
+            </button>
+            
+            <div *ngIf="etudiantStats.themeStatut === 'SOUTENU'" class="px-4 py-2 bg-slate-50 border border-slate-100 rounded-lg mt-2">
+              <p class="text-xs font-semibold text-slate-500">Projet soutenu – soumission fermée.</p>
+            </div>
+          </div>
+
+          <!-- Rapport SOUMIS -->
+          <div *ngIf="etudiantStats.rapportSoumis" class="flex-1 bg-emerald-50 border border-emerald-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4">
+            <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-500">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-8 h-8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-emerald-800 text-base">Rapport soumis ✅</p>
+              <p class="text-xs text-emerald-600 mt-1">Votre rapport a bien été téléversé.</p>
+            </div>
+            <div class="flex flex-col gap-2 w-full">
+              <button type="button" (click)="downloadRapport()"
+                      class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-100 font-semibold rounded-xl text-sm transition-all">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Télécharger mon rapport
+              </button>
+              <button *ngIf="etudiantStats.themeStatut !== 'SOUTENU'" type="button" (click)="fileInput.click()"
+                      class="flex items-center justify-center gap-2 px-4 py-2 text-slate-500 hover:text-slate-700 text-xs font-medium transition-all" [disabled]="uploading">
+                Remplacer le fichier
+              </button>
+            </div>
+          </div>
+
+          <!-- Feedback upload -->
+          <div *ngIf="uploadSuccess" class="mt-2 text-sm text-emerald-600 font-semibold text-center bg-emerald-50 rounded-xl py-2 border border-emerald-200">✅ Rapport téléversé avec succès !</div>
+          <div *ngIf="uploadError" class="mt-2 text-sm text-red-600 font-semibold text-center bg-red-50 rounded-xl py-2 border border-red-200">{{ uploadError }}</div>
+        </div>
+      </div>
+
+      <!-- PROGRESSION KANBAN -->
+      <div *ngIf="etudiantStats.tachesTotal > 0" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Avancement du projet</p>
+            <p class="text-2xl font-extrabold text-slate-800">{{ progressPct }}<span class="text-base font-medium text-slate-400">%</span></p>
+          </div>
+          <a [routerLink]="['/themes', etudiantStats.themeId, 'kanban']" class="btn btn-primary btn-sm">Voir le Kanban</a>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-3 mb-5">
+          <div class="bg-emerald-500 h-3 rounded-full transition-all duration-700" [style.width.%]="progressPct"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-4 text-center">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <p class="text-2xl font-extrabold text-slate-700">{{ etudiantStats.tachesAFaire }}</p>
+            <p class="text-xs font-semibold text-slate-500 mt-1">À faire</p>
+          </div>
+          <div class="p-3 bg-blue-50 rounded-xl border border-blue-200">
+            <p class="text-2xl font-extrabold text-blue-700">{{ etudiantStats.tachesEnCours }}</p>
+            <p class="text-xs font-semibold text-blue-500 mt-1">En cours</p>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+            <p class="text-2xl font-extrabold text-emerald-700">{{ etudiantStats.tachesTerminees }}</p>
+            <p class="text-xs font-semibold text-emerald-500 mt-1">Terminées</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAS ENCORE DE TACHES -->
+      <div *ngIf="etudiantStats.tachesTotal === 0" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex items-center gap-4">
+        <div class="w-10 h-10 bg-slate-100 text-slate-400 rounded-xl flex items-center justify-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-700">Aucune tâche Kanban créée.</p>
+          <p class="text-sm text-slate-500 mt-1">
+            <a [routerLink]="['/themes', etudiantStats.themeId, 'kanban']" class="text-emerald-600 hover:underline font-medium">Ouvrir le Kanban</a>
+            pour organiser votre travail.
+          </p>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+</ng-container>
+<!-- VUE ENCADREUR -->
+<ng-container *ngIf="isEncadreur">
+  <div *ngIf="loading" class="flex items-center justify-center p-12 text-slate-500 gap-3">
+    <svg class="animate-spin h-5 w-5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+    Chargement…
+  </div>
+  <div *ngIf="error" class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 border border-red-200">{{ error }}</div>
+
+  <div *ngIf="encadreurStats && !loading" class="space-y-6">
+
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-8 shadow-xl">
+      <div class="absolute top-0 right-0 w-72 h-72 bg-blue-500 rounded-full blur-3xl opacity-10 pointer-events-none -mt-20 -mr-20"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 bg-blue-500/20 text-blue-300 text-xs font-bold rounded-full mb-3 border border-blue-500/30">
+            Encadreur · {{ encadreurStats.encadreurSpecialite }}
+          </span>
+          <h1 class="text-3xl font-extrabold tracking-tight text-white">Bonjour, {{ encadreurStats.encadreurNom }} 👋</h1>
+          <p class="text-slate-400 mt-1">Résumé de vos projets supervisés</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <a routerLink="/themes" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 font-bold rounded-xl hover:bg-slate-100 transition-all shadow-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Tous les thèmes
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPACITE & STATS -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+      <!-- Jauge de capacité -->
+      <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Capacité d'encadrement</p>
+            <p class="text-2xl font-extrabold text-slate-800">
+              {{ encadreurStats.nombreProjetsSuivis }} <span class="text-base font-medium text-slate-400">/ {{ encadreurStats.disponibilite }} projets</span>
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold"
+                [ngClass]="capaciteUsedPct >= 100 ? 'bg-red-100 text-red-700' : capaciteUsedPct >= 75 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'">
+            {{ capaciteUsedPct >= 100 ? 'Complet' : capaciteUsedPct + '% utilisé' }}
+          </span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-3">
+          <div class="h-3 rounded-full transition-all duration-700"
+               [style.width.%]="capaciteUsedPct"
+               [ngClass]="capaciteUsedPct >= 100 ? 'bg-red-500' : capaciteUsedPct >= 75 ? 'bg-amber-500' : 'bg-emerald-500'"></div>
+        </div>
+      </div>
+
+      <!-- Mini stats -->
+      <div class="md:col-span-3 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-center flex flex-col justify-center">
+          <p class="text-3xl font-extrabold text-amber-700 mb-1">{{ encadreurStats.nombreProjetsEnAttente }}</p>
+          <p class="text-xs font-semibold text-amber-600">En attente</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 text-center flex flex-col justify-center">
+          <p class="text-3xl font-extrabold text-emerald-700 mb-1">{{ encadreurStats.nombreProjetsValides }}</p>
+          <p class="text-xs font-semibold text-emerald-600">Validés</p>
+        </div>
+        <div class="bg-red-50 p-4 rounded-2xl border border-red-200 text-center flex flex-col justify-center">
+          <p class="text-3xl font-extrabold text-red-700 mb-1">{{ encadreurStats.nombreProjetsRejetes }}</p>
+          <p class="text-xs font-semibold text-red-600">Rejetés</p>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 text-center flex flex-col justify-center">
+          <p class="text-3xl font-extrabold text-blue-700 mb-1">{{ encadreurStats.nombreProjetsSoutenus }}</p>
+          <p class="text-xs font-semibold text-blue-600">Soutenus</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTE DES PROJETS -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-8">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-800">Mes projets supervisés</h2>
+        <span class="text-xs text-slate-400 font-medium">{{ encadreurStats.themes?.length || 0 }} projet(s)</span>
+      </div>
+
+      <div *ngIf="!encadreurStats.themes || encadreurStats.themes.length === 0" class="p-10 text-center text-slate-400 bg-slate-50">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-12 h-12 mx-auto mb-3 text-slate-300"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <p class="font-medium text-slate-500">Aucun projet assigné pour l'instant.</p>
+      </div>
+
+      <div *ngFor="let t of encadreurStats.themes" class="flex flex-col sm:flex-row sm:items-center gap-4 px-6 py-4 border-b border-slate-50 hover:bg-slate-50 transition-colors last:border-b-0">
+        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm flex-shrink-0">
+          {{ (t.etudiantPrenom || t.etudiantNom || '?').charAt(0).toUpperCase() }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-slate-800 truncate">{{ t.titre }}</p>
+          <p class="text-xs text-slate-500 mt-0.5">{{ t.etudiantPrenom }} {{ t.etudiantNom }} — <span class="italic">{{ t.domaine }}</span></p>
+        </div>
+        <div class="flex items-center gap-3 mt-3 sm:mt-0">
+          <button *ngIf="t.rapportSoumis" type="button" (click)="downloadRapportEncadreur(t.id, t.etudiantNom, t.etudiantPrenom)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-xs font-semibold transition-all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Rapport
+          </button>
+          <span *ngIf="!t.rapportSoumis" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 text-slate-400 border border-slate-200 rounded-lg text-xs font-medium" title="Rapport non soumis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Aucun rapport
+          </span>
+
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold border" [ngClass]="statutClass(t.statut)">
+            {{ statutLabel(t.statut) }}
+          </span>
+
+          <a [routerLink]="['/themes', t.id, 'kanban']" class="px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-semibold transition-all">Kanban</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+<!-- VUE ADMIN -->
+<ng-container *ngIf="!isEtudiant && !isEncadreur">
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-8 md:p-12 mb-8 shadow-xl">
+    <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-emerald-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-blue-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+    <div class="relative z-10 flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-xs font-bold uppercase tracking-widest text-emerald-300 mb-4 border border-white/5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Licence 3 Informatique
+        </span>
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight text-white">Tableau de bord</h1>
+        <p class="text-slate-300 max-w-lg mb-0">Pilotez les projets et stages de fin de cycle en un coup d'œil avec nos indicateurs de performance.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a routerLink="/themes/nouveau" class="inline-flex items-center justify-center px-5 py-2.5 bg-white text-slate-900 font-bold rounded-xl shadow-lg hover:bg-slate-50 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-white">
+          Nouveau thème
+        </a>
+        <a routerLink="/themes" class="inline-flex items-center justify-center px-5 py-2.5 bg-white/10 text-white font-semibold rounded-xl border border-white/20 hover:bg-white/20 transition-all">
+          Voir les thèmes
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="bg-white rounded-2xl p-8 flex items-center justify-center gap-3 text-slate-500 shadow-sm border border-slate-200">
+    <svg class="animate-spin h-5 w-5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+    Chargement des indicateurs…
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 border border-red-200 font-medium flex items-center gap-2">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+
+  <div *ngIf="stats" class="animate-in fade-in duration-500">
+    <!-- Alerts -->
+    <div class="space-y-3 mb-8" *ngIf="stats.nombreThemesEnAttente > 0 || stats.etudiantsSansTheme > 0 || stats.encadreursSatures > 0">
+      <div class="flex items-center gap-3 bg-amber-50 text-amber-800 px-4 py-3 rounded-xl border border-amber-200 shadow-sm" *ngIf="stats.nombreThemesEnAttente > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-amber-500 flex-shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div><strong class="font-bold">{{ stats.nombreThemesEnAttente }}</strong> thème(s) en attente de validation</div>
+      </div>
+      <div class="flex items-center gap-3 bg-blue-50 text-blue-800 px-4 py-3 rounded-xl border border-blue-200 shadow-sm" *ngIf="stats.etudiantsSansTheme > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-blue-500 flex-shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div><strong class="font-bold">{{ stats.etudiantsSansTheme }}</strong> étudiant(s) sans thème assigné</div>
+      </div>
+      <div class="flex items-center gap-3 bg-red-50 text-red-800 px-4 py-3 rounded-xl border border-red-200 shadow-sm" *ngIf="stats.encadreursSatures > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-red-500 flex-shrink-0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong class="font-bold">{{ stats.encadreursSatures }}</strong> encadreur(s) à capacité maximale</div>
+      </div>
+    </div>
+
+    <!-- Main Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="text-4xl font-extrabold text-slate-800 mb-1 tracking-tight">{{ stats.nombreEtudiants }}</div>
+        <div class="text-sm font-medium text-slate-500">Étudiants inscrits</div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="text-4xl font-extrabold text-slate-800 mb-1 tracking-tight">{{ stats.nombreEncadreurs }}</div>
+        <div class="text-sm font-medium text-slate-500">Encadreurs actifs</div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="text-4xl font-extrabold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesTotal }}</div>
+        <div class="text-sm font-medium text-slate-500">Thèmes soumis</div>
+      </div>
+    </div>
+
+    <h2 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-4">Suivi des statuts</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesEnAttente }}</div>
+        <div class="text-xs font-semibold text-slate-500">En attente</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesValides }}</div>
+        <div class="text-xs font-semibold text-slate-500">Validés</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesRejetes }}</div>
+        <div class="text-xs font-semibold text-slate-500">Rejetés</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesSoutenus }}</div>
+        <div class="text-xs font-semibold text-slate-500">Soutenus</div>
+      </div>
+    </div>
+
+    <!-- Accès rapide Administration -->
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a routerLink="/admin/utilisateurs" class="flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-100 transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">Comptes utilisateurs</p>
+          <p class="text-xs text-slate-500">Gérer les accès et les rôles</p>
+        </div>
+      </a>
+
+      <a routerLink="/etudiants" class="flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-100 transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">Gestion des étudiants</p>
+          <p class="text-xs text-slate-500">Voir, ajouter ou modifier</p>
+        </div>
+      </a>
+
+      <a routerLink="/encadreurs" class="flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-violet-200 transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center flex-shrink-0 group-hover:bg-violet-100 transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">Gestion des encadreurs</p>
+          <p class="text-xs text-slate-500">Voir, ajouter ou modifier</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- Derniers thèmes soumis -->
+    <div *ngIf="stats.themesRecents && stats.themesRecents.length > 0" class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-800">🕒 Derniers thèmes soumis</h2>
+        <a routerLink="/themes" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors">Voir tout →</a>
+      </div>
+      <div *ngFor="let t of stats.themesRecents" class="flex items-center gap-4 px-6 py-4 border-b border-slate-50 hover:bg-slate-50 transition-colors last:border-b-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-slate-500"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-slate-800 truncate text-sm">{{ t.titre }}</p>
+          <p class="text-xs text-slate-500 mt-0.5">{{ t.etudiantPrenom }} {{ t.etudiantNom }} &bull; Encadreur : {{ t.encadreurNom || 'Aucun' }}</p>
+        </div>
+        <span class="text-xs text-slate-400 flex-shrink-0">{{ t.dateCreation | date:'dd/MM/yyyy' }}</span>
+        <span class="flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border" [ngClass]="statutClass(t.statut)">
+          {{ statutLabel(t.statut) }}
+        </span>
+        <a [routerLink]="['/themes', t.id, 'modifier']" class="flex-shrink-0 text-xs font-semibold text-slate-400 hover:text-emerald-600 transition-colors">Voir</a>
+      </div>
+    </div>
+  </div>
+</ng-container>

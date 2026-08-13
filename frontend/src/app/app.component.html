@@ -1,0 +1,131 @@
+<!-- Login page: no shell layout -->
+<router-outlet *ngIf="isLoginPage"></router-outlet>
+
+<!-- App shell: sidebar + topbar + content -->
+<div *ngIf="!isLoginPage" class="flex h-screen bg-slate-50 text-slate-800 font-sans overflow-hidden">
+  <!-- Sidebar Backdrop (Mobile) -->
+  <div *ngIf="sidebarOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden" (click)="closeSidebar()" aria-hidden="true"></div>
+
+  <!-- Sidebar -->
+  <aside class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 ease-in-out border-r border-slate-800 shadow-2xl lg:shadow-none lg:translate-x-0"
+         [class.-translate-x-full]="!sidebarOpen" aria-label="Navigation principale">
+
+    <!-- Brand -->
+    <div class="flex items-center gap-3 p-5 border-b border-white/10">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-400 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-500/30">LS</div>
+      <div>
+        <div class="font-bold text-white text-lg tracking-tight">LabéStages</div>
+        <div class="text-xs text-slate-400 font-medium mt-0.5">Université de Labé</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+
+      <!-- Tableau de bord: tout le monde -->
+      <span class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Menu principal</span>
+      <a routerLink="/dashboard" routerLinkActive="bg-emerald-500/10 text-emerald-400 font-semibold"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-white/5 hover:text-white transition-colors" (click)="closeSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Tableau de bord
+      </a>
+
+      <!-- Étudiants: ADMIN only -->
+      <a *ngIf="isAdmin" routerLink="/etudiants" routerLinkActive="bg-emerald-500/10 text-emerald-400 font-semibold"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-white/5 hover:text-white transition-colors" (click)="closeSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Étudiants
+      </a>
+
+      <!-- Encadreurs: ADMIN only -->
+      <a *ngIf="isAdmin" routerLink="/encadreurs" routerLinkActive="bg-emerald-500/10 text-emerald-400 font-semibold"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-white/5 hover:text-white transition-colors" (click)="closeSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Encadreurs
+      </a>
+
+      <!-- Thèmes: ADMIN + ENCADREUR + ETUDIANT -->
+      <a *ngIf="isAdmin || isEncadreur || isEtudiant" routerLink="/themes" routerLinkActive="bg-emerald-500/10 text-emerald-400 font-semibold"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-white/5 hover:text-white transition-colors" (click)="closeSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Thèmes
+      </a>
+
+      <!-- Mon Profil: tout le monde -->
+      <a routerLink="/profil" routerLinkActive="bg-emerald-500/10 text-emerald-400 font-semibold"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-white/5 hover:text-white transition-colors mt-2" (click)="closeSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+        Mon Profil
+      </a>
+
+      <!-- Section Administration: ADMIN only -->
+      <div *ngIf="isAdmin" class="mt-6">
+        <span class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Administration</span>
+        <a routerLink="/admin/utilisateurs" routerLinkActive="bg-emerald-500/10 text-emerald-400 font-semibold"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-white/5 hover:text-white transition-colors" (click)="closeSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Comptes utilisateurs
+        </a>
+      </div>
+    </nav>
+
+    <!-- Footer with role badge -->
+    <div class="p-5 border-t border-white/10">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
+          {{ currentEmail.charAt(0).toUpperCase() }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs text-slate-300 font-medium truncate">{{ currentEmail }}</p>
+          <p class="text-[10px] text-slate-500">{{ currentRole }}</p>
+        </div>
+      </div>
+      <span class="text-[10px] text-slate-500">© 2026 Université de Labé</span>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-30 flex items-center gap-4 px-6 py-4 bg-white/70 backdrop-blur-md border-b border-slate-200/60 shadow-sm">
+      <button type="button" class="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+              (click)="toggleSidebar()" aria-label="Ouvrir le menu" title="Ouvrir le menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <div class="flex-1 text-sm font-semibold text-slate-500 tracking-wide uppercase">Gestion des stages</div>
+
+      <div class="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold border border-emerald-100">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        En ligne
+      </div>
+
+      <a routerLink="/profil" title="Mon Profil" aria-label="Mon Profil"
+        class="ml-2 flex items-center justify-center w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-colors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+      </a>
+
+      <button type="button" (click)="logout()" title="Se déconnecter" aria-label="Se déconnecter"
+        class="ml-2 flex items-center justify-center w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-red-500 hover:border-red-200 transition-colors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-8">
+      <div class="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+
+  <app-toast-container></app-toast-container>
+  <app-confirm-dialog></app-confirm-dialog>
+  <app-chatbot></app-chatbot>
+</div>

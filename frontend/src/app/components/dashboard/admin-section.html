@@ -1,0 +1,169 @@
+<!-- VUE ADMIN -->
+<ng-container *ngIf="!isEtudiant && !isEncadreur">
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-8 md:p-12 mb-8 shadow-xl">
+    <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-emerald-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-blue-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+    <div class="relative z-10 flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-xs font-bold uppercase tracking-widest text-emerald-300 mb-4 border border-white/5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Licence 3 Informatique
+        </span>
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight text-white">Tableau de bord</h1>
+        <p class="text-slate-300 max-w-lg mb-0">Pilotez les projets et stages de fin de cycle en un coup d'œil avec nos indicateurs de performance.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a routerLink="/themes/nouveau" class="inline-flex items-center justify-center px-5 py-2.5 bg-white text-slate-900 font-bold rounded-xl shadow-lg hover:bg-slate-50 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-white">
+          Nouveau thème
+        </a>
+        <a routerLink="/themes" class="inline-flex items-center justify-center px-5 py-2.5 bg-white/10 text-white font-semibold rounded-xl border border-white/20 hover:bg-white/20 transition-all">
+          Voir les thèmes
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="bg-white rounded-2xl p-8 flex items-center justify-center gap-3 text-slate-500 shadow-sm border border-slate-200">
+    <svg class="animate-spin h-5 w-5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+    Chargement des indicateurs…
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 border border-red-200 font-medium flex items-center gap-2">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+
+  <div *ngIf="stats" class="animate-in fade-in duration-500">
+    <!-- Alerts -->
+    <div class="space-y-3 mb-8" *ngIf="stats.nombreThemesEnAttente > 0 || stats.etudiantsSansTheme > 0 || stats.encadreursSatures > 0">
+      <div class="flex items-center gap-3 bg-amber-50 text-amber-800 px-4 py-3 rounded-xl border border-amber-200 shadow-sm" *ngIf="stats.nombreThemesEnAttente > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-amber-500 flex-shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div><strong class="font-bold">{{ stats.nombreThemesEnAttente }}</strong> thème(s) en attente de validation</div>
+      </div>
+      <div class="flex items-center gap-3 bg-blue-50 text-blue-800 px-4 py-3 rounded-xl border border-blue-200 shadow-sm" *ngIf="stats.etudiantsSansTheme > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-blue-500 flex-shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div><strong class="font-bold">{{ stats.etudiantsSansTheme }}</strong> étudiant(s) sans thème assigné</div>
+      </div>
+      <div class="flex items-center gap-3 bg-red-50 text-red-800 px-4 py-3 rounded-xl border border-red-200 shadow-sm" *ngIf="stats.encadreursSatures > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-red-500 flex-shrink-0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong class="font-bold">{{ stats.encadreursSatures }}</strong> encadreur(s) à capacité maximale</div>
+      </div>
+    </div>
+
+    <!-- Main Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="text-4xl font-extrabold text-slate-800 mb-1 tracking-tight">{{ stats.nombreEtudiants }}</div>
+        <div class="text-sm font-medium text-slate-500">Étudiants inscrits</div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="text-4xl font-extrabold text-slate-800 mb-1 tracking-tight">{{ stats.nombreEncadreurs }}</div>
+        <div class="text-sm font-medium text-slate-500">Encadreurs actifs</div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="text-4xl font-extrabold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesTotal }}</div>
+        <div class="text-sm font-medium text-slate-500">Thèmes soumis</div>
+      </div>
+    </div>
+
+    <h2 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-4">Suivi des statuts</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesEnAttente }}</div>
+        <div class="text-xs font-semibold text-slate-500">En attente</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesValides }}</div>
+        <div class="text-xs font-semibold text-slate-500">Validés</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesRejetes }}</div>
+        <div class="text-xs font-semibold text-slate-500">Rejetés</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-slate-800 mb-1 tracking-tight">{{ stats.nombreThemesSoutenus }}</div>
+        <div class="text-xs font-semibold text-slate-500">Soutenus</div>
+      </div>
+    </div>
+
+    <!-- Accès rapide Administration -->
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a routerLink="/admin/utilisateurs" class="flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-100 transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">Comptes utilisateurs</p>
+          <p class="text-xs text-slate-500">Gérer les accès et les rôles</p>
+        </div>
+      </a>
+
+      <a routerLink="/etudiants" class="flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-100 transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">Gestion des étudiants</p>
+          <p class="text-xs text-slate-500">Voir, ajouter ou modifier</p>
+        </div>
+      </a>
+
+      <a routerLink="/encadreurs" class="flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-violet-200 transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center flex-shrink-0 group-hover:bg-violet-100 transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 text-sm">Gestion des encadreurs</p>
+          <p class="text-xs text-slate-500">Voir, ajouter ou modifier</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- Derniers thèmes soumis -->
+    <div *ngIf="stats.themesRecents && stats.themesRecents.length > 0" class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-800">🕒 Derniers thèmes soumis</h2>
+        <a routerLink="/themes" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors">Voir tout →</a>
+      </div>
+      <div *ngFor="let t of stats.themesRecents" class="flex items-center gap-4 px-6 py-4 border-b border-slate-50 hover:bg-slate-50 transition-colors last:border-b-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-slate-500"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-slate-800 truncate text-sm">{{ t.titre }}</p>
+          <p class="text-xs text-slate-500 mt-0.5">{{ t.etudiantPrenom }} {{ t.etudiantNom }} &bull; Encadreur : {{ t.encadreurNom || 'Aucun' }}</p>
+        </div>
+        <span class="text-xs text-slate-400 flex-shrink-0">{{ t.dateCreation | date:'dd/MM/yyyy' }}</span>
+        <span class="flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border" [ngClass]="statutClass(t.statut)">
+          {{ statutLabel(t.statut) }}
+        </span>
+        <a [routerLink]="['/themes', t.id, 'modifier']" class="flex-shrink-0 text-xs font-semibold text-slate-400 hover:text-emerald-600 transition-colors">Voir</a>
+      </div>
+    </div>
+  </div>
+</ng-container>

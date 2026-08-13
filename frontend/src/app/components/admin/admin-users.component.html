@@ -1,0 +1,91 @@
+<div class="page-header">
+  <div>
+    <h2>Gestion des comptes</h2>
+    <p class="page-header__meta">Créez et gérez les comptes utilisateurs de la plateforme.</p>
+  </div>
+  <div class="page-header__actions">
+    <button type="button" class="btn btn-primary" (click)="toggleForm()" [attr.aria-expanded]="showForm">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <line *ngIf="!showForm" x1="12" y1="5" x2="12" y2="19"/><line *ngIf="!showForm" x1="5" y1="12" x2="19" y2="12"/>
+        <line *ngIf="showForm" x1="18" y1="6" x2="6" y2="18"/><line *ngIf="showForm" x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+      {{ showForm ? 'Annuler' : 'Nouveau compte' }}
+    </button>
+  </div>
+</div>
+
+<!-- Formulaire de création -->
+<div *ngIf="showForm" class="panel panel--pad panel--spaced">
+  <h3 class="section-title">Créer un nouveau compte</h3>
+  <form (ngSubmit)="creer()" class="form-grid" novalidate>
+    <div class="form-group">
+      <label for="new-email">Adresse e-mail</label>
+      <input id="new-email" type="email" [(ngModel)]="form.email" name="email"
+             placeholder="encadreur@univ-labe.edu.gn" required>
+    </div>
+    <div class="form-group">
+      <label for="new-password">Mot de passe temporaire</label>
+      <input id="new-password" type="password" [(ngModel)]="form.password" name="password"
+             placeholder="••••••••" required minlength="6">
+    </div>
+    <div class="form-group">
+      <label for="new-role">Rôle</label>
+      <select id="new-role" [(ngModel)]="form.role" name="role">
+        <option *ngFor="let r of roles" [value]="r">{{ roleLabel(r) }}</option>
+      </select>
+    </div>
+    <div *ngIf="errorMsg" class="form-error">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {{ errorMsg }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="submitting">
+        <span *ngIf="submitting" class="spinner" aria-hidden="true"></span>
+        {{ submitting ? 'Création en cours…' : 'Créer le compte' }}
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="toggleForm()">Annuler</button>
+    </div>
+  </form>
+</div>
+
+<!-- Liste des utilisateurs -->
+<div class="panel">
+  <div *ngIf="loading" class="loading-state">
+    <span class="spinner" aria-hidden="true"></span>
+    Chargement…
+  </div>
+
+  <div class="table-wrap" *ngIf="!loading && users.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>E-mail</th>
+          <th>Rôle</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of users">
+          <td class="cell-muted">{{ u.id }}</td>
+          <td><span class="cell-strong">{{ u.email }}</span></td>
+          <td>
+            <span class="badge" [ngClass]="roleBadgeClass(u.role)">{{ roleLabel(u.role) }}</span>
+          </td>
+          <td>
+            <button *ngIf="u.role !== 'ADMIN'" type="button" class="btn btn-danger btn-sm"
+                    (click)="supprimer(u)" title="Supprimer ce compte">Supprimer</button>
+            <span *ngIf="u.role === 'ADMIN'" class="cell-muted text-xs">Compte protégé</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && users.length === 0">
+    <div class="empty-state__icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div class="empty-state__title">Aucun utilisateur</div>
+  </div>
+</div>

@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "LabéStages - API REST",
+    "description": "Collection de tests pour l'API REST LabéStages (Université de Labé)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "etudiantId", "value": "" },
+    { "key": "encadreurId", "value": "" },
+    { "key": "themeId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Créer un étudiant (201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/etudiants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"matricule\": \"L3INFO-0001\",\n  \"nom\": \"Diallo\",\n  \"prenom\": \"Fatoumata\",\n  \"email\": \"fatoumata.diallo@univ-labe.edu.gn\",\n  \"niveau\": \"L3\"\n}"
+        }
+      }
+    },
+    {
+      "name": "02 - Créer un étudiant avec matricule dupliqué (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/etudiants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"matricule\": \"L3INFO-0001\",\n  \"nom\": \"Bah\",\n  \"prenom\": \"Mamadou\",\n  \"email\": \"mamadou.bah@univ-labe.edu.gn\",\n  \"niveau\": \"L3\"\n}"
+        }
+      }
+    },
+    {
+      "name": "03 - Créer un étudiant avec champs invalides (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/etudiants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"matricule\": \"\",\n  \"nom\": \"\",\n  \"prenom\": \"Mamadou\",\n  \"email\": \"pas-un-email\",\n  \"niveau\": \"L3\"\n}"
+        }
+      }
+    },
+    {
+      "name": "04 - Lister les étudiants (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/etudiants" }
+    },
+    {
+      "name": "05 - Rechercher un étudiant par nom (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/etudiants?q=Diallo" }
+    },
+    {
+      "name": "06 - Consulter un étudiant inexistant (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/etudiants/999999" }
+    },
+    {
+      "name": "07 - Modifier un étudiant (200)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/etudiants/{{etudiantId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"matricule\": \"L3INFO-0001\",\n  \"nom\": \"Diallo\",\n  \"prenom\": \"Fatoumata\",\n  \"email\": \"f.diallo@univ-labe.edu.gn\",\n  \"niveau\": \"L3\"\n}"
+        }
+      }
+    },
+    {
+      "name": "08 - Créer un encadreur (201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/encadreurs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Dr. Camara\",\n  \"email\": \"camara@univ-labe.edu.gn\",\n  \"specialite\": \"Développement Web\",\n  \"disponibilite\": 5\n}"
+        }
+      }
+    },
+    {
+      "name": "09 - Créer un encadreur avec e-mail dupliqué (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/encadreurs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Dr. Sow\",\n  \"email\": \"camara@univ-labe.edu.gn\",\n  \"specialite\": \"Réseaux\",\n  \"disponibilite\": 3\n}"
+        }
+      }
+    },
+    {
+      "name": "10 - Lister les encadreurs (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/encadreurs" }
+    },
+    {
+      "name": "11 - Modifier un encadreur (200)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/encadreurs/{{encadreurId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Dr. Camara\",\n  \"email\": \"camara@univ-labe.edu.gn\",\n  \"specialite\": \"Développement Web & Mobile\",\n  \"disponibilite\": 4\n}"
+        }
+      }
+    },
+    {
+      "name": "12 - Créer un thème (201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/themes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Application LabéStages\",\n  \"description\": \"Gestion des projets et stages de fin de cycle\",\n  \"domaine\": \"Développement Web\",\n  \"statut\": \"EN_ATTENTE\",\n  \"etudiant\": { \"id\": {{etudiantId}} },\n  \"encadreur\": { \"id\": {{encadreurId}} }\n}"
+        }
+      }
+    },
+    {
+      "name": "13 - Créer un thème avec étudiant inexistant (404)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/themes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Thème fictif\",\n  \"description\": \"Test d'erreur\",\n  \"domaine\": \"Test\",\n  \"statut\": \"EN_ATTENTE\",\n  \"etudiant\": { \"id\": 999999 },\n  \"encadreur\": { \"id\": {{encadreurId}} }\n}"
+        }
+      }
+    },
+    {
+      "name": "14 - Lister les thèmes (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/themes" }
+    },
+    {
+      "name": "15 - Changer le statut d'un thème (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/themes/{{themeId}}/statut",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"statut\": \"VALIDE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "16 - Consulter le tableau de bord (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" }
+    },
+    {
+      "name": "17 - Supprimer un thème (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/themes/{{themeId}}" }
+    },
+    {
+      "name": "18 - Supprimer un étudiant (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/etudiants/{{etudiantId}}" }
+    }
+  ]
+}

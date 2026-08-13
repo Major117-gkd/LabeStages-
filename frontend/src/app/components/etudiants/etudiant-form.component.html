@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div>
+    <h2>{{ isEdition ? 'Modifier' : 'Ajouter' }} un étudiant</h2>
+    <p class="page-header__meta">Identité académique — champs marqués * obligatoires.</p>
+  </div>
+  <div class="page-header__actions">
+    <button type="button" class="btn btn-ghost" (click)="annuler()">← Retour</button>
+  </div>
+</div>
+
+<div *ngIf="errorMsg" class="alert alert-error">{{ errorMsg }}</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="panel form-panel">
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="matricule">Matricule *</label>
+      <input id="matricule" type="text" formControlName="matricule"
+        [class.invalid]="f['matricule'].invalid && f['matricule'].touched">
+      <div class="error-msg" *ngIf="f['matricule'].invalid && f['matricule'].touched">
+        Le matricule est obligatoire (min. 3 caractères).
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="niveau">Niveau *</label>
+      <select id="niveau" formControlName="niveau">
+        <option value="L1">L1</option>
+        <option value="L2">L2</option>
+        <option value="L3">L3</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="nom">Nom *</label>
+      <input id="nom" type="text" formControlName="nom" [class.invalid]="f['nom'].invalid && f['nom'].touched">
+      <div class="error-msg" *ngIf="f['nom'].invalid && f['nom'].touched">Le nom est obligatoire.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="prenom">Prénom *</label>
+      <input id="prenom" type="text" formControlName="prenom" [class.invalid]="f['prenom'].invalid && f['prenom'].touched">
+      <div class="error-msg" *ngIf="f['prenom'].invalid && f['prenom'].touched">Le prénom est obligatoire.</div>
+    </div>
+
+    <div class="form-group span-2">
+      <label for="email">E-mail *</label>
+      <input id="email" type="email" formControlName="email" [class.invalid]="f['email'].invalid && f['email'].touched">
+      <div class="error-msg" *ngIf="f['email'].invalid && f['email'].touched">E-mail invalide ou manquant.</div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="submitting">
+      {{ submitting ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="annuler()">Annuler</button>
+  </div>
+</form>

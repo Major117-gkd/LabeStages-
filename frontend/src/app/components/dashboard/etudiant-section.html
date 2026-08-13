@@ -1,0 +1,186 @@
+<!-- VUE ETUDIANT -->
+<ng-container *ngIf="isEtudiant">
+  <div *ngIf="loading" class="flex items-center justify-center p-12 text-slate-500 gap-3">
+    <svg class="animate-spin h-5 w-5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+    Chargement…
+  </div>
+  <div *ngIf="error" class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 border border-red-200">{{ error }}</div>
+
+  <div *ngIf="etudiantStats && !loading" class="space-y-6">
+
+    <!-- HEADER -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-8 shadow-xl">
+      <div class="absolute top-0 right-0 w-72 h-72 bg-emerald-500 rounded-full blur-3xl opacity-10 pointer-events-none -mt-20 -mr-20"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-300 text-xs font-bold rounded-full mb-3 border border-emerald-500/30">
+            {{ etudiantStats.etudiantNiveau }} · {{ etudiantStats.etudiantMatricule }}
+          </span>
+          <h1 class="text-3xl font-extrabold tracking-tight">Bonjour, {{ etudiantStats.etudiantPrenom }} 👋</h1>
+          <p class="text-slate-400 mt-1">Tableau de bord de votre projet de stage</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <a *ngIf="etudiantStats.themeId" [routerLink]="['/themes', etudiantStats.themeId, 'kanban']"
+             class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl transition-all shadow-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/><rect x="17" y="3" width="5" height="14"/></svg>
+            Kanban
+          </a>
+          <a *ngIf="!etudiantStats.themeId" routerLink="/themes/nouveau"
+             class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 font-bold rounded-xl hover:bg-slate-100 transition-all">
+            + Soumettre un thème
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAS DE THEME -->
+    <div *ngIf="!etudiantStats.themeId" class="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-10 text-center">
+      <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-500">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </div>
+      <h2 class="text-xl font-bold text-amber-900 mb-2">Aucun thème soumis</h2>
+      <p class="text-amber-700 mb-6">Vous n'avez pas encore soumis de thème de stage. Commencez dès maintenant !</p>
+      <a routerLink="/themes/nouveau" class="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-xl transition-all">
+        + Soumettre mon thème de stage
+      </a>
+    </div>
+
+    <!-- AVEC THEME -->
+    <ng-container *ngIf="etudiantStats.themeId">
+
+      <!-- INFOS THEME + RAPPORT (layout 2 colonnes) -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+        <!-- CARTE THEME -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Mon Thème</p>
+              <h2 class="text-xl font-extrabold text-slate-800 leading-snug">{{ etudiantStats.themeTitre }}</h2>
+              <p class="text-sm text-slate-500 mt-1">{{ etudiantStats.themeDomaine }}</p>
+            </div>
+            <span class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border" [ngClass]="statutClass(etudiantStats.themeStatut)">
+              {{ statutLabel(etudiantStats.themeStatut) }}
+            </span>
+          </div>
+
+          <!-- ENCADREUR -->
+          <div *ngIf="etudiantStats.encadreurNom" class="flex items-center gap-3 pt-4 border-t border-slate-100">
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-base flex-shrink-0">
+              {{ etudiantStats.encadreurNom.charAt(0).toUpperCase() }}
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 text-sm">{{ etudiantStats.encadreurNom }}</p>
+              <p class="text-xs text-slate-500">{{ etudiantStats.encadreurSpecialite }}</p>
+            </div>
+            <a [href]="'mailto:' + etudiantStats.encadreurEmail" class="ml-auto flex-shrink-0 text-xs text-emerald-600 hover:text-emerald-700 font-semibold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-all">
+              Contacter
+            </a>
+          </div>
+          <div *ngIf="!etudiantStats.encadreurNom" class="text-sm text-slate-400 italic pt-3 border-t border-slate-100">
+            Aucun encadreur assigné pour l'instant.
+          </div>
+        </div>
+
+        <!-- CARTE RAPPORT (centrale, impossible à rater) -->
+        <div class="lg:col-span-2 flex flex-col">
+          <input type="file" #fileInput title="Sélectionner un fichier PDF (20 Mo max)" (change)="onFileSelected($event)" accept=".pdf" class="hidden">
+
+          <!-- Rapport NON soumis -->
+          <div *ngIf="!etudiantStats.rapportSoumis" class="flex-1 bg-white border-2 border-dashed border-slate-300 hover:border-emerald-400 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 transition-all group cursor-pointer"
+               (click)="etudiantStats.themeStatut !== 'SOUTENU' && fileInput.click()">
+            <div class="w-16 h-16 bg-slate-100 group-hover:bg-emerald-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:text-emerald-500 transition-all">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-8 h-8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-slate-700 group-hover:text-emerald-700 transition-colors">Soumettre mon rapport</p>
+              <p class="text-xs text-slate-400 mt-1">Cliquez ici pour choisir votre fichier PDF<br>(20 Mo maximum)</p>
+            </div>
+            <button *ngIf="etudiantStats.themeStatut !== 'SOUTENU'" type="button"
+                    class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl text-sm transition-all shadow-md disabled:opacity-50"
+                    [disabled]="uploading" (click)="$event.stopPropagation(); fileInput.click()">
+              <span *ngIf="!uploading" class="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Choisir un PDF
+              </span>
+              <span *ngIf="uploading" class="flex items-center gap-2">
+                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                Envoi…
+              </span>
+            </button>
+            <p *ngIf="etudiantStats.themeStatut === 'SOUTENU'" class="text-xs text-slate-400 italic">Projet soutenu – soumission fermée.</p>
+          </div>
+
+          <!-- Rapport SOUMIS -->
+          <div *ngIf="etudiantStats.rapportSoumis" class="flex-1 bg-emerald-50 border border-emerald-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4">
+            <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-500">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-8 h-8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-emerald-800 text-base">Rapport soumis ✅</p>
+              <p class="text-xs text-emerald-600 mt-1">Votre rapport a bien été téléversé.</p>
+            </div>
+            <div class="flex flex-col gap-2 w-full">
+              <button type="button" (click)="downloadRapport()"
+                      class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-100 font-semibold rounded-xl text-sm transition-all">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Télécharger mon rapport
+              </button>
+              <button *ngIf="etudiantStats.themeStatut !== 'SOUTENU'" type="button" (click)="fileInput.click()"
+                      class="flex items-center justify-center gap-2 px-4 py-2 text-slate-500 hover:text-slate-700 text-xs font-medium transition-all" [disabled]="uploading">
+                Remplacer le fichier
+              </button>
+            </div>
+          </div>
+
+          <!-- Feedback upload -->
+          <div *ngIf="uploadSuccess" class="mt-2 text-sm text-emerald-600 font-semibold text-center bg-emerald-50 rounded-xl py-2 border border-emerald-200">✅ Rapport téléversé avec succès !</div>
+          <div *ngIf="uploadError" class="mt-2 text-sm text-red-600 font-semibold text-center bg-red-50 rounded-xl py-2 border border-red-200">{{ uploadError }}</div>
+        </div>
+      </div>
+
+      <!-- PROGRESSION KANBAN -->
+      <div *ngIf="etudiantStats.tachesTotal > 0" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Avancement du projet</p>
+            <p class="text-2xl font-extrabold text-slate-800">{{ progressPct }}<span class="text-base font-medium text-slate-400">%</span></p>
+          </div>
+          <a [routerLink]="['/themes', etudiantStats.themeId, 'kanban']" class="btn btn-primary btn-sm">Voir le Kanban</a>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-3 mb-5">
+          <div class="bg-emerald-500 h-3 rounded-full transition-all duration-700" [style.width.%]="progressPct"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-4 text-center">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <p class="text-2xl font-extrabold text-slate-700">{{ etudiantStats.tachesAFaire }}</p>
+            <p class="text-xs font-semibold text-slate-500 mt-1">À faire</p>
+          </div>
+          <div class="p-3 bg-blue-50 rounded-xl border border-blue-200">
+            <p class="text-2xl font-extrabold text-blue-700">{{ etudiantStats.tachesEnCours }}</p>
+            <p class="text-xs font-semibold text-blue-500 mt-1">En cours</p>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+            <p class="text-2xl font-extrabold text-emerald-700">{{ etudiantStats.tachesTerminees }}</p>
+            <p class="text-xs font-semibold text-emerald-500 mt-1">Terminées</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAS ENCORE DE TACHES -->
+      <div *ngIf="etudiantStats.tachesTotal === 0" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex items-center gap-4">
+        <div class="w-10 h-10 bg-slate-100 text-slate-400 rounded-xl flex items-center justify-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-slate-700">Aucune tâche Kanban créée.</p>
+          <p class="text-sm text-slate-500 mt-1">
+            <a [routerLink]="['/themes', etudiantStats.themeId, 'kanban']" class="text-emerald-600 hover:underline font-medium">Ouvrir le Kanban</a>
+            pour organiser votre travail.
+          </p>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+</ng-container>

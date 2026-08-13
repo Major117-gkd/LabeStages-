@@ -1,0 +1,67 @@
+<div class="page-header">
+  <div>
+    <h2>{{ isEdition ? 'Modifier' : 'Ajouter' }} un thème</h2>
+    <p class="page-header__meta">Sujet, domaine et interlocuteurs du projet.</p>
+  </div>
+  <div class="page-header__actions">
+    <button type="button" class="btn btn-ghost" (click)="annuler()">← Retour</button>
+  </div>
+</div>
+
+<div *ngIf="errorMsg" class="alert alert-error">{{ errorMsg }}</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="panel form-panel">
+  <div class="form-grid">
+    <div class="form-group span-2">
+      <label for="titre">Titre *</label>
+      <input id="titre" type="text" formControlName="titre" [class.invalid]="f['titre'].invalid && f['titre'].touched">
+      <div class="error-msg" *ngIf="f['titre'].invalid && f['titre'].touched">Le titre est obligatoire.</div>
+    </div>
+
+    <div class="form-group span-2">
+      <label for="description">Description *</label>
+      <textarea id="description" formControlName="description" rows="4"
+        [class.invalid]="f['description'].invalid && f['description'].touched"></textarea>
+      <div class="error-msg" *ngIf="f['description'].invalid && f['description'].touched">La description est obligatoire.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="domaine">Domaine *</label>
+      <input id="domaine" type="text" formControlName="domaine" placeholder="Web, IA, Réseaux…"
+        [class.invalid]="f['domaine'].invalid && f['domaine'].touched">
+      <div class="error-msg" *ngIf="f['domaine'].invalid && f['domaine'].touched">Le domaine est obligatoire.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="statut">Statut *</label>
+      <select id="statut" formControlName="statut">
+        <option *ngFor="let s of statuts" [value]="s">{{ libelleStatut(s) }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="etudiantId">Étudiant *</label>
+      <select id="etudiantId" formControlName="etudiantId" [class.invalid]="f['etudiantId'].invalid && f['etudiantId'].touched">
+        <option [ngValue]="null" disabled>— Choisir —</option>
+        <option *ngFor="let e of etudiants" [ngValue]="e.id">{{ e.prenom }} {{ e.nom }} ({{ e.matricule }})</option>
+      </select>
+      <div class="error-msg" *ngIf="f['etudiantId'].invalid && f['etudiantId'].touched">Veuillez choisir un étudiant.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="encadreurId">Encadreur *</label>
+      <select id="encadreurId" formControlName="encadreurId" [class.invalid]="f['encadreurId'].invalid && f['encadreurId'].touched">
+        <option [ngValue]="null" disabled>— Choisir —</option>
+        <option *ngFor="let en of encadreurs" [ngValue]="en.id">{{ en.nom }} ({{ en.specialite }})</option>
+      </select>
+      <div class="error-msg" *ngIf="f['encadreurId'].invalid && f['encadreurId'].touched">Veuillez choisir un encadreur.</div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="submitting">
+      {{ submitting ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="annuler()">Annuler</button>
+  </div>
+</form>

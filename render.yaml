@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: labe-stages-api
+    env: docker
+    region: frankfurt # Optionnel : choisir la région la plus proche
+    plan: free # ou 'starter' si vous avez un compte payant
+    rootDir: backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false # Doit être rempli dans le dashboard Render (ex: jdbc:postgresql://db.supabase.co:5432/postgres)
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: APPLICATION_SECURITY_JWT_SECRET_KEY
+        generateValue: true # Génère une clé sécurisée automatiquement
+      - key: GROQ_API_KEY
+        sync: false # À fournir dans le dashboard

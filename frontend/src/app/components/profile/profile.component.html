@@ -1,0 +1,130 @@
+<div class="page-header relative overflow-hidden bg-slate-900 text-white rounded-2xl mb-8 p-8 md:p-12 shadow-2xl shadow-slate-900/20 isolate">
+  <!-- Decorative background elements (Glassmorphism blobs) -->
+  <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl" aria-hidden="true"></div>
+  <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-blue-500/20 blur-3xl" aria-hidden="true"></div>
+
+  <div *ngIf="loading" class="flex items-center gap-4 relative z-10">
+    <div class="w-20 h-20 rounded-full bg-slate-800 animate-pulse"></div>
+    <div>
+      <div class="h-6 w-48 bg-slate-800 rounded animate-pulse mb-2"></div>
+      <div class="h-4 w-32 bg-slate-800 rounded animate-pulse"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && profile" class="flex flex-col md:flex-row items-center gap-6 relative z-10">
+    <div class="profile-avatar shrink-0 w-24 h-24 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-emerald-500/30 border-4 border-white/10">
+      {{ getInitials() }}
+    </div>
+    <div class="text-center md:text-left flex-1">
+      <h1 class="text-3xl font-bold text-white mb-1 tracking-tight">
+        {{ profile.prenom }} {{ profile.nom }}
+        <span *ngIf="!profile.prenom && !profile.nom">Mon Profil</span>
+      </h1>
+      <p class="text-slate-300 font-medium mb-3 flex items-center justify-center md:justify-start gap-2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 opacity-70"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        {{ profile.email }}
+      </p>
+      <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white tracking-wide uppercase shadow-sm">
+        {{ getRoleLabel() }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!loading && profile" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+  
+  <!-- Section Informations Personnelles (Seulement Etudiant/Encadreur) -->
+  <div class="lg:col-span-7 space-y-6" *ngIf="profile.role !== 'ADMIN'">
+    <div class="profile-card">
+      <div class="card-header border-b border-slate-100 p-6">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-emerald-500"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Informations personnelles
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">Mettez à jour vos informations publiques.</p>
+      </div>
+      
+      <form (ngSubmit)="updateInfo()" class="p-6">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+          <div class="form-group" *ngIf="profile.role === 'ETUDIANT' || profile.role === 'ENCADREUR'">
+            <label for="nom" class="block text-sm font-medium text-slate-700 mb-1">Nom</label>
+            <input id="nom" type="text" [(ngModel)]="infoForm.nom" name="nom" required
+                   class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none">
+          </div>
+          
+          <div class="form-group" *ngIf="profile.role === 'ETUDIANT'">
+            <label for="prenom" class="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
+            <input id="prenom" type="text" [(ngModel)]="infoForm.prenom" name="prenom" required
+                   class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none">
+          </div>
+        </div>
+
+        <div class="form-group mb-5" *ngIf="profile.role === 'ENCADREUR'">
+          <label for="specialite" class="block text-sm font-medium text-slate-700 mb-1">Spécialité / Département</label>
+          <input id="specialite" type="text" [(ngModel)]="infoForm.specialite" name="specialite" required
+                 class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none">
+        </div>
+        
+        <div class="form-group mb-6" *ngIf="profile.role === 'ETUDIANT' && profile.matricule">
+          <label class="block text-sm font-medium text-slate-700 mb-1">Matricule</label>
+          <input type="text" [value]="profile.matricule" disabled
+                 class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed" title="Le matricule n'est pas modifiable">
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="btn btn-primary" [disabled]="infoSubmitting">
+            <span *ngIf="infoSubmitting" class="spinner border-white/40 border-t-white mr-2" aria-hidden="true"></span>
+            {{ infoSubmitting ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Section Sécurité (Mot de passe) -->
+  <div class="lg:col-span-5 space-y-6" [ngClass]="{'lg:col-span-8 lg:col-start-3': profile.role === 'ADMIN'}">
+    <div class="profile-card">
+      <div class="card-header border-b border-slate-100 p-6">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 text-blue-500"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Sécurité du compte
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">Modifiez votre mot de passe pour sécuriser votre compte.</p>
+      </div>
+      
+      <form (ngSubmit)="updatePassword()" class="p-6">
+        
+        <div class="form-group mb-4">
+          <label for="oldPassword" class="block text-sm font-medium text-slate-700 mb-1">Mot de passe actuel</label>
+          <input id="oldPassword" type="password" [(ngModel)]="pwdForm.oldPassword" name="oldPassword" required
+                 class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none">
+        </div>
+
+        <div class="form-group mb-4">
+          <label for="newPassword" class="block text-sm font-medium text-slate-700 mb-1">Nouveau mot de passe</label>
+          <input id="newPassword" type="password" [(ngModel)]="pwdForm.newPassword" name="newPassword" required minlength="6"
+                 class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none">
+        </div>
+        
+        <div class="form-group mb-6">
+          <label for="confirmPassword" class="block text-sm font-medium text-slate-700 mb-1">Confirmer le mot de passe</label>
+          <input id="confirmPassword" type="password" [(ngModel)]="pwdForm.confirmPassword" name="confirmPassword" required
+                 class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none">
+        </div>
+
+        <div *ngIf="pwdError" class="mb-5 p-3 bg-red-50 text-red-600 rounded-lg text-sm flex items-start gap-2 border border-red-100">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          {{ pwdError }}
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="btn bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow-sm shadow-blue-600/20 transition-all flex items-center" [disabled]="pwdSubmitting">
+            <span *ngIf="pwdSubmitting" class="spinner border-white/40 border-t-white mr-2" aria-hidden="true"></span>
+            {{ pwdSubmitting ? 'Modification…' : 'Changer le mot de passe' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

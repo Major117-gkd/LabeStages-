@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div>
+    <h2>Encadreurs</h2>
+    <p class="page-header__meta">Enseignants et chercheurs accompagnant les projets de fin de cycle.</p>
+  </div>
+  <div class="page-header__actions">
+    <a routerLink="/encadreurs/nouveau" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nouvel encadreur
+    </a>
+  </div>
+</div>
+
+<div class="panel">
+  <div *ngIf="loading" class="loading-state">
+    <span class="spinner" aria-hidden="true"></span>
+    Chargement…
+  </div>
+
+  <div class="table-wrap" *ngIf="!loading && encadreurs.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th><th>E-mail</th><th>Spécialité</th><th>Disponibilité</th><th>Projets</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let en of encadreurs">
+          <td><span class="cell-strong">{{ en.nom }}</span></td>
+          <td class="cell-muted">{{ en.email }}</td>
+          <td>{{ en.specialite }}</td>
+          <td>{{ en.disponibilite }}</td>
+          <td><span class="badge badge-SOUTENU">{{ en.nombreProjetsSuivis ?? 0 }}</span></td>
+          <td>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="modifier(en.id)">Modifier</button>
+              <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(en)">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && encadreurs.length === 0">
+    <div class="empty-state__icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div class="empty-state__title">Aucun encadreur</div>
+    <p class="empty-state__text">Enregistrez un encadreur pour affecter des thèmes.</p>
+    <a routerLink="/encadreurs/nouveau" class="btn btn-primary">Nouvel encadreur</a>
+  </div>
+</div>

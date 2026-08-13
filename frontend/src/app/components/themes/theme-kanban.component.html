@@ -1,0 +1,142 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/themes" class="text-emerald-500 hover:underline text-sm font-semibold mb-2 inline-flex items-center gap-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Retour aux thèmes
+    </a>
+    <h2>Suivi des Tâches : {{ theme?.titre || 'Chargement...' }}</h2>
+    <p class="page-header__meta">Gérez l'avancement de votre projet de stage avec ce tableau Kanban.</p>
+  </div>
+  <div class="page-header__actions">
+    <button (click)="ouvrirFormulaireNouveau()" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nouvelle tâche
+    </button>
+  </div>
+</div>
+
+<div *ngIf="loading" class="flex justify-center p-8 text-slate-500">
+  <span class="spinner" aria-hidden="true"></span>
+  Chargement du Kanban...
+</div>
+
+<div *ngIf="!loading" cdkDropListGroup class="flex flex-col md:flex-row gap-6 overflow-x-auto pb-6">
+  <!-- Colonne : À Faire -->
+  <div class="kanban-column bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-[300px] flex-1">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-slate-700 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> À Faire
+      </h3>
+      <span class="bg-slate-200 text-slate-600 text-xs font-bold px-2 py-0.5 rounded-full">{{ tachesAFaire.length }}</span>
+    </div>
+    <div 
+      cdkDropList 
+      id="aFaireList" 
+      [cdkDropListData]="tachesAFaire" 
+      (cdkDropListDropped)="onTacheDrop($event)"
+      class="space-y-3 min-h-[100px]">
+      
+      <div *ngFor="let t of tachesAFaire" cdkDrag class="kanban-card group bg-white p-4 rounded-lg shadow-sm border border-slate-200 cursor-move hover:shadow-md transition-all">
+        <div class="flex justify-between items-start gap-2 mb-2">
+          <h4 class="font-bold text-sm text-slate-800">{{ t.titre }}</h4>
+          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="ouvrirFormulaireEdition(t)" class="text-slate-400 hover:text-emerald-500" title="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button (click)="supprimerTache(t)" class="text-slate-400 hover:text-red-500" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 line-clamp-3">{{ t.description || 'Aucune description.' }}</p>
+      </div>
+
+      <!-- Quick Add -->
+      <div class="mt-4">
+        <input type="text" [(ngModel)]="quickAddTitre" (keyup.enter)="ajouterTacheRapide()" placeholder="+ Ajouter une tâche..." class="w-full text-sm py-2 px-3 border-transparent bg-slate-100 hover:bg-white focus:bg-white focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100 rounded-lg transition-colors">
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne : En Cours -->
+  <div class="kanban-column bg-blue-50/50 border border-blue-100 rounded-xl p-4 min-w-[300px] flex-1">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-blue-800 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> En Cours
+      </h3>
+      <span class="bg-blue-200 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">{{ tachesEnCours.length }}</span>
+    </div>
+    <div 
+      cdkDropList 
+      id="enCoursList" 
+      [cdkDropListData]="tachesEnCours" 
+      (cdkDropListDropped)="onTacheDrop($event)"
+      class="space-y-3 min-h-[100px]">
+      
+      <div *ngFor="let t of tachesEnCours" cdkDrag class="kanban-card group bg-white p-4 rounded-lg shadow-sm border border-blue-200 cursor-move hover:shadow-md transition-all">
+        <div class="flex justify-between items-start gap-2 mb-2">
+          <h4 class="font-bold text-sm text-slate-800">{{ t.titre }}</h4>
+          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="ouvrirFormulaireEdition(t)" class="text-slate-400 hover:text-emerald-500" title="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button (click)="supprimerTache(t)" class="text-slate-400 hover:text-red-500" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 line-clamp-3">{{ t.description || 'Aucune description.' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne : Terminé -->
+  <div class="kanban-column bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 min-w-[300px] flex-1">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-emerald-800 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Terminé
+      </h3>
+      <span class="bg-emerald-200 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded-full">{{ tachesTerminees.length }}</span>
+    </div>
+    <div 
+      cdkDropList 
+      id="termineList" 
+      [cdkDropListData]="tachesTerminees" 
+      (cdkDropListDropped)="onTacheDrop($event)"
+      class="space-y-3 min-h-[100px]">
+      
+      <div *ngFor="let t of tachesTerminees" cdkDrag class="kanban-card group bg-white p-4 rounded-lg shadow-sm border border-emerald-200 opacity-75 hover:opacity-100 cursor-move transition-all">
+        <div class="flex justify-between items-start gap-2 mb-2">
+          <h4 class="font-bold text-sm text-slate-800 line-through">{{ t.titre }}</h4>
+          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="ouvrirFormulaireEdition(t)" class="text-slate-400 hover:text-emerald-500" title="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button (click)="supprimerTache(t)" class="text-slate-400 hover:text-red-500" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 line-clamp-2">{{ t.description || 'Aucune description.' }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Formulaire Tâche -->
+<div *ngIf="showForm" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+      <h3 class="font-bold text-lg text-slate-800">{{ editingTacheId ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h3>
+      <button (click)="fermerFormulaire()" class="text-slate-400 hover:text-slate-600" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    
+    <form [formGroup]="tacheForm" (ngSubmit)="soumettreTache()" class="p-6">
+      <div class="form-group">
+        <label for="titre">Titre de la tâche</label>
+        <input type="text" id="titre" formControlName="titre" placeholder="Ex: Rédiger l'introduction" class="w-full">
+        <div *ngIf="tacheForm.get('titre')?.invalid && tacheForm.get('titre')?.touched" class="text-red-500 text-xs mt-1">Le titre est requis.</div>
+      </div>
+      
+      <div class="form-group mt-4">
+        <label for="description">Description (optionnelle)</label>
+        <textarea id="description" formControlName="description" rows="3" placeholder="Détails de la tâche..." class="w-full"></textarea>
+      </div>
+      
+      <div class="flex justify-end gap-3 mt-6">
+        <button type="button" (click)="fermerFormulaire()" class="btn btn-ghost">Annuler</button>
+        <button type="submit" [disabled]="tacheForm.invalid" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
